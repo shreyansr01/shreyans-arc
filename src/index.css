@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  overscroll-behavior: none;
+  background-color: #0e0e11;
+  color: #ededf0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Tabular figures for monospace counts and stats to prevent jitter */
+.font-mono {
+  font-feature-settings: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean Solid Canvas Background */
+.grid-bg {
+  background-color: #0e0e11;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #121214;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272c;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #36363e;
+}
+
+/* Checkbox Animation */
+.checkbox-wrapper input:checked + div {
+  background-color: #10b981;
+  border-color: #10b981;
+}
+
+.checkbox-wrapper input:checked + div svg {
+  display: block;
+}

@@ -42,6 +42,7 @@ const App: React.FC = () => {
   const [nodePositions] = useState<Record<string, Position>>(createInitialNodePositions);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // --- Refs for Interaction Logic ---
   const containerRef = useRef<HTMLDivElement>(null);
@@ -110,7 +111,7 @@ const App: React.FC = () => {
 
       setUser(currentUser);
 
-      if (currentUser) {
+      if (currentUser && db) {
         const userRef = doc(db, 'users', currentUser.uid);
         unsubscribeSnapshot = onSnapshot(userRef, (docSnap) => {
           if (docSnap.exists()) {
@@ -161,14 +162,24 @@ const App: React.FC = () => {
     else localStorage.setItem('shreyans-arc-guest', JSON.stringify(idsArray));
   };
 
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => setToastMessage(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
+
   const handleLogin = async () => {
     if (!isConfigured || !auth || !googleProvider) {
-      alert("Cloud sync is not configured. Progress is saved locally in this browser.");
+      setToastMessage("Cloud sync is not configured. Progress is saved locally in this browser.");
       return;
     }
 
-    try { await signInWithPopup(auth, googleProvider); }
-    catch (error) { console.error(error); alert("Sign in failed. Please try again."); }
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      console.error(error);
+      setToastMessage("Sign in failed. Please try again.");
+    }
   };
 
   const resetView = useCallback(() => {
@@ -608,6 +619,20 @@ const App: React.FC = () => {
               highlightedQuestionId={highlightedQuestionId}
             />
           </Suspense>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-dark-card/95 border border-dark-border text-xs sm:text-sm text-dark-text shadow-2xl backdrop-blur-md animate-slide-up flex items-center gap-3">
+          <span>{toastMessage}</span>
+          <button
+            onClick={() => setToastMessage(null)}
+            className="text-dark-muted hover:text-dark-text p-0.5 rounded transition-colors text-xs"
+            aria-label="Dismiss message"
+          >
+            ✕
+          </button>
         </div>
       )}
     </div>
