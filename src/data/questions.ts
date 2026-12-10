@@ -109,3 +109,39 @@ export const roadmapData: Category[] = [
     ]
   },
 ];
+
+export const TOTAL_QUESTIONS = roadmapData.reduce((acc, cat) => acc + cat.questions.length, 0);
+
+/** Picks the next unsolved problem: active topic -> latest started pattern -> earliest remaining. */
+export const getNextRecommendedQuestion = (
+  solvedIds: Set<string>,
+  lastActiveCatId: string | null
+): { category: Category; question: Question } | null => {
+  if (lastActiveCatId) {
+    const activeCat = roadmapData.find((c) => c.id === lastActiveCatId);
+    const nextInActive = activeCat?.questions.find((q) => !solvedIds.has(q.id));
+    if (activeCat && nextInActive) {
+      return { category: activeCat, question: nextInActive };
+    }
+  }
+
+  for (let i = roadmapData.length - 1; i >= 0; i--) {
+    const cat = roadmapData[i];
+    const solvedInCat = cat.questions.filter((q) => solvedIds.has(q.id)).length;
+    if (solvedInCat > 0 && solvedInCat < cat.questions.length) {
+      const nextUnsolved = cat.questions.find((q) => !solvedIds.has(q.id));
+      if (nextUnsolved) {
+        return { category: cat, question: nextUnsolved };
+      }
+    }
+  }
+
+  for (const category of roadmapData) {
+    const nextUnsolved = category.questions.find((q) => !solvedIds.has(q.id));
+    if (nextUnsolved) {
+      return { category, question: nextUnsolved };
+    }
+  }
+
+  return null;
+};

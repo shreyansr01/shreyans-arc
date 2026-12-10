@@ -19,11 +19,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean Solid Canvas Background */
-.grid-bg {
-  background-color: #0e0e11;
-}
-
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -41,14 +36,4 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #36363e;
-}
-
-/* Checkbox Animation */
-.checkbox-wrapper input:checked + div {
-  background-color: #10b981;
-  border-color: #10b981;
-}
-
-.checkbox-wrapper input:checked + div svg {
-  display: block;
 }

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 interface InfoModalProps {
     isOpen: boolean;
@@ -6,15 +6,7 @@ interface InfoModalProps {
     totalQuestions: number;
 }
 
-const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
-    useEffect(() => {
-        const handleEsc = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        if (isOpen) window.addEventListener('keydown', handleEsc);
-        return () => window.removeEventListener('keydown', handleEsc);
-    }, [isOpen, onClose]);
-
+const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose, totalQuestions }) => {
     if (!isOpen) return null;
 
     return (
@@ -46,7 +38,7 @@ const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                             Master the 8 patterns behind almost every LeetCode problem.
                         </p>
                         <p className="text-xs text-dark-muted leading-relaxed">
-                            37 high-yield problems. Zero duplicate grind.
+                            {totalQuestions} high-yield problems. Zero duplicate grind.
                         </p>
                     </div>
 

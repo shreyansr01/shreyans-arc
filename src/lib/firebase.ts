@@ -1,7 +1,3 @@
-import { initializeApp, getApps } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth';
-import { getFirestore, doc, setDoc, onSnapshot } from 'firebase/firestore';
-
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
@@ -11,15 +7,48 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID || ''
 };
 
-const requiredConfigValues = Object.values(firebaseConfig);
-
-export const isConfigured = requiredConfigValues.every(
+export const isConfigured = Object.values(firebaseConfig).every(
   (value) => value.trim().length > 0 && value !== 'REPLACE_WITH_YOUR_API_KEY'
 );
 
-const app = isConfigured ? (!getApps().length ? initializeApp(firebaseConfig) : getApps()[0]) : null;
-const auth = app ? getAuth(app) : null;
-const db = app ? getFirestore(app) : null;
-const googleProvider = app ? new GoogleAuthProvider() : null;
+export interface FirebaseServices {
+  auth: import('firebase/auth').Auth;
+  db: import('firebase/firestore').Firestore;
+  googleProvider: import('firebase/auth').GoogleAuthProvider;
+  signInWithPopup: typeof import('firebase/auth').signInWithPopup;
+  firebaseSignOut: typeof import('firebase/auth').signOut;
+  doc: typeof import('firebase/firestore').doc;
+  setDoc: typeof import('firebase/firestore').setDoc;
+  onSnapshot: typeof import('firebase/firestore').onSnapshot;
+}
 
-export { auth, db, googleProvider, signInWithPopup, firebaseSignOut, doc, setDoc, onSnapshot };
+let servicesPromise: Promise<FirebaseServices | null> | null = null;
+
+/** Lazily initializes Firebase Auth & Firestore only when env credentials are configured. */
+export const loadFirebaseServices = (): Promise<FirebaseServices | null> => {
+  if (!isConfigured) return Promise.resolve(null);
+  if (servicesPromise) return servicesPromise;
+
+  servicesPromise = Promise.all([
+    import('firebase/app'),
+    import('firebase/auth'),
+    import('firebase/firestore'),
+  ]).then(([appModule, authModule, firestoreModule]) => {
+    const app = !appModule.getApps().length
+      ? appModule.initializeApp(firebaseConfig)
+      : appModule.getApps()[0];
+
+    return {
+      auth: authModule.getAuth(app),
+      db: firestoreModule.getFirestore(app),
+      googleProvider: new authModule.GoogleAuthProvider(),
+      signInWithPopup: authModule.signInWithPopup,
+      firebaseSignOut: authModule.signOut,
+      doc: firestoreModule.doc,
+      setDoc: firestoreModule.setDoc,
+      onSnapshot: firestoreModule.onSnapshot,
+    };
+  });
+
+  return servicesPromise;
+};

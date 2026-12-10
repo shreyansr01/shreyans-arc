@@ -24,16 +24,6 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
   const [highlightedId, setHighlightedId] = useState<string | null>(highlightedQuestionId || null);
   const highlightItemRef = useRef<HTMLDivElement | null>(null);
 
-  // Handle Esc key to close
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
   // Handle auto-scroll and subtle hover-effect highlight that smoothly fades away without delay
   useEffect(() => {
     if (highlightedQuestionId && isOpen) {

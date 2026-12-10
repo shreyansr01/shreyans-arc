@@ -33,8 +33,6 @@ export const ROADMAP_CONNECTIONS = [
   { from: 'bfs_dfs', to: 'memoization' },
 ] as const;
 
-export const CUSTOM_NODE_HEIGHTS: Record<string, number> = {};
-
 export const getDefaultViewport = (width: number, height?: number): ViewportTransform => {
   const isMobile = width < 768;
   const viewportHeight = height || (typeof window !== 'undefined' ? window.innerHeight : 900);

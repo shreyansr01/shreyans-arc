@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
-    CUSTOM_NODE_HEIGHTS,
     ROADMAP_BASE_NODE_HEIGHT,
     ROADMAP_CONNECTIONS,
     ROADMAP_NODE_WIDTH,
@@ -13,15 +12,15 @@ interface ConnectionLinesProps {
 }
 
 const ConnectionLines: React.FC<ConnectionLinesProps> = ({ nodePositions, solvedIds }) => {
-    // Helper to check if a category is complete
-    const isCategoryComplete = (catId: string) => {
-        const category = roadmapData.find(c => c.id === catId);
-        if (!category) return false;
-        const total = category.questions.length;
-        if (total === 0) return false;
-        const solved = category.questions.filter(q => solvedIds.has(q.id)).length;
-        return solved === total;
-    };
+    const completedCategories = useMemo(() => {
+        const completed = new Set<string>();
+        for (const category of roadmapData) {
+            if (category.questions.length > 0 && category.questions.every(q => solvedIds.has(q.id))) {
+                completed.add(category.id);
+            }
+        }
+        return completed;
+    }, [solvedIds]);
 
     return (
         <svg className="absolute inset-0 pointer-events-none overflow-visible" style={{ width: '100%', height: '100%' }}>
@@ -55,7 +54,7 @@ const ConnectionLines: React.FC<ConnectionLinesProps> = ({ nodePositions, solved
 
                 if (!start || !end) return null;
 
-                // Center points in world space (compact node: 240px wide, 72px tall)
+                // Center points in world space (node: 210px wide, 74px tall)
                 const startX = start.x + ROADMAP_NODE_WIDTH / 2;
                 const startY = start.y + ROADMAP_BASE_NODE_HEIGHT;
                 const endX = end.x + ROADMAP_NODE_WIDTH / 2;
@@ -81,7 +80,7 @@ const ConnectionLines: React.FC<ConnectionLinesProps> = ({ nodePositions, solved
                 // Stop line stroke exactly at (endY - 6) so stroke never renders beneath arrowhead
                 const path = `M ${startX} ${startY} L ${startX} ${departureY} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${endX} ${approachY} L ${endX} ${endY - 6}`;
 
-                const active = isCategoryComplete(from);
+                const active = completedCategories.has(from);
 
                 return (
                     <path

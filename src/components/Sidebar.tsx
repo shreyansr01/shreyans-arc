@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { roadmapData } from '../data/questions';
 
 interface SidebarProps {
@@ -162,7 +162,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                             {user.photoURL ? (
-                                <img src={user.photoURL} alt="User" className="w-6 h-6 rounded-full flex-shrink-0" />
+                                <img src={user.photoURL} alt="User" referrerPolicy="no-referrer" className="w-6 h-6 rounded-full flex-shrink-0" />
                             ) : (
                                 <div className="w-6 h-6 rounded-full bg-brand-primary flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
                                     {user.displayName?.[0] || 'U'}
