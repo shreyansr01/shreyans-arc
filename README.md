@@ -3,8 +3,7 @@
 > **Master the 8 patterns behind almost every LeetCode problem.**
 > 37 high-yield problems. Zero duplicate grind.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-shreyans--arc.vercel.app-blue?style=flat-square)](https://shreyans-arc.vercel.app)
-[![Firebase](https://img.shields.io/badge/Sync-Firebase-FFCA28?style=flat-square)](https://firebase.google.com/)
+[![Live](https://img.shields.io/badge/Live-shreyans--arc.vercel.app-blue?style=flat-square)](https://shreyans-arc.vercel.app)
 
 ![Shreyan's Arc Preview](public/readme_home_page.png)
 
