@@ -48,6 +48,10 @@ export const loadFirebaseServices = (): Promise<FirebaseServices | null> => {
       setDoc: firestoreModule.setDoc,
       onSnapshot: firestoreModule.onSnapshot,
     };
+  }).catch((err) => {
+    // Allow future retries after a transient network or chunk failure
+    servicesPromise = null;
+    throw err;
   });
 
   return servicesPromise;

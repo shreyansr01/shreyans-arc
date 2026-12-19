@@ -1,7 +1,7 @@
 # Shreyan's Arc
 
-> **Master the 8 patterns behind almost every LeetCode problem.**
-> 37 high-yield problems. Zero duplicate grind.
+> **Learn the 8 patterns behind most coding interview problems.**
+> 37 curated problems, no repeats.
 
 [![Live](https://img.shields.io/badge/Live-shreyans--arc.vercel.app-blue?style=flat-square)](https://shreyans-arc.vercel.app)
 
@@ -9,24 +9,24 @@
 
 ## The 8 Core Patterns
 
-Instead of memorizing hundreds of questions, focus on the 8 tools that solve them:
+Instead of grinding hundreds of random problems, focus on the 8 patterns that cover most of them:
 
-1. **Hashmaps / Hashsets** — Look up what you've already seen instantly
-2. **Two Pointers** — Walk two pointers across arrays or linked lists
-3. **Sliding Window** — Grow or shrink a moving window over a sequence
-4. **Modified Binary Search** — Cut the search space in half each step
-5. **Stack & Prefix Sum** — Track running totals and recent values
-6. **Heap / Priority Queue** — Grab the smallest or largest item fast
-7. **BFS / DFS** — Explore trees, grids, and graphs step-by-step or deep first
-8. **Memoization** — Cache answers so you never repeat the same work
+1. **Hashmaps / Hashsets:** Look up what you've already seen in constant time.
+2. **Two Pointers:** Move two pointers across arrays or linked lists.
+3. **Sliding Window:** Grow or shrink a window over a sequence.
+4. **Modified Binary Search:** Cut the search space in half each step.
+5. **Stack & Prefix Sum:** Track running totals and recent values.
+6. **Heap / Priority Queue:** Pull out the smallest or largest item fast.
+7. **BFS / DFS:** Explore trees, grids, and graphs level by level or deep first.
+8. **Memoization:** Cache answers so you never do the same work twice.
 
 ## Features
 
-- **Interactive Canvas:** Smooth pan, scroll/pinch zoom, and keyboard shortcuts (`+`, `-`, `0`, `Esc`).
-- **37 Curated Problems:** Ordered Easy → Medium → Hard per pattern with direct LeetCode links.
-- **Smart "Next Up":** Guides you to the next unsolved problem based on your active topic.
-- **1-Click Pattern Reset:** Clear progress for any pattern with one click.
-- **Offline-First + Optional Cloud Sync:** Saves locally in your browser automatically; optional Google sign-in syncs progress via Firestore (lazy-loaded only when configured).
+- **Interactive canvas:** Pan, scroll or pinch to zoom, and use keyboard shortcuts (`+`, `-`, `0`, `Esc`).
+- **37 curated problems:** Ordered Easy to Hard per pattern with direct LeetCode links.
+- **Next up cue:** Points you to the next unsolved problem in your active pattern (highlighted on the map too).
+- **Undoable resets:** Clear a single pattern or all progress and undo right from the toast.
+- **Local first, cloud optional:** Saves in your browser automatically. Optional Google sign-in syncs progress with Firestore (loaded only when configured).
 
 ## Tech Stack
 

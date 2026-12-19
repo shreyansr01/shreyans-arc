@@ -7,10 +7,21 @@ body {
   overscroll-behavior: none;
   background-color: #0e0e11;
   color: #ededf0;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Subtle dot grid with gentle edge vignette to ground the interactive canvas */
+.canvas-grid {
+  background-color: #0e0e11;
+  background-image:
+    radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.45) 100%),
+    radial-gradient(rgba(237, 237, 240, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
 }
 
 /* Tabular figures for monospace counts and stats to prevent jitter */
@@ -26,14 +37,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #121214;
+  background: #0e0e11;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272c;
+  background: #26262d;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #36363e;
+  background: #35353f;
 }

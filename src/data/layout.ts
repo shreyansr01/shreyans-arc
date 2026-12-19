@@ -46,14 +46,14 @@ export const getDefaultViewport = (width: number, height?: number): ViewportTran
   const ROADMAP_CENTER_Y = 357;
 
   // Safe visual margins (accommodates top bar and bottom dock)
-  const padX = isMobile ? 40 : 160;
-  const padY = isMobile ? 140 : 200;
+  const padX = isMobile ? 32 : 120;
+  const padY = isMobile ? 128 : 160;
 
   const scaleX = (width - padX) / ROADMAP_WIDTH;
   const scaleY = (viewportHeight - padY) / ROADMAP_HEIGHT;
 
-  // Slightly zoomed out for best breathing room
-  const maxScale = isMobile ? 0.55 : 0.78;
+  // Comfortable framing with crisp labels
+  const maxScale = isMobile ? 0.62 : 0.92;
   const scale = Math.min(maxScale, Math.max(0.25, Math.min(scaleX, scaleY)));
 
   return {

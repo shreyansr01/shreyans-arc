@@ -1,3 +1,5 @@
+import { INITIAL_LAYOUT, ROADMAP_CONNECTIONS } from './layout';
+
 export interface Question {
   id: string;
   title: string;
@@ -112,32 +114,81 @@ export const roadmapData: Category[] = [
 
 export const TOTAL_QUESTIONS = roadmapData.reduce((acc, cat) => acc + cat.questions.length, 0);
 
-/** Picks the next unsolved problem: active topic -> latest started pattern -> earliest remaining. */
+const DIFFICULTY_WEIGHT: Record<Question['difficulty'], number> = {
+  Easy: 0,
+  Medium: 1,
+  Hard: 2,
+};
+
+const getNextUnsolvedInCategory = (category: Category, solvedIds: Set<string>): Question | null => {
+  const unsolved = category.questions
+    .filter((q) => !solvedIds.has(q.id))
+    .sort((a, b) => DIFFICULTY_WEIGHT[a.difficulty] - DIFFICULTY_WEIGHT[b.difficulty]);
+  return unsolved[0] ?? null;
+};
+
+// Visual roadmap order: top-to-bottom, left-to-right
+const ORDERED_CATEGORIES: Category[] = [...roadmapData].sort((a, b) => {
+  const posA = INITIAL_LAYOUT[a.id] ?? { x: 0, y: Number.MAX_SAFE_INTEGER };
+  const posB = INITIAL_LAYOUT[b.id] ?? { x: 0, y: Number.MAX_SAFE_INTEGER };
+  return posA.y !== posB.y ? posA.y - posB.y : posA.x - posB.x;
+});
+
+const PREREQUISITES_MAP = ROADMAP_CONNECTIONS.reduce<Record<string, string[]>>((acc, { from, to }) => {
+  if (!acc[to]) acc[to] = [];
+  acc[to].push(from);
+  return acc;
+}, {});
+
+/**
+ * Picks the next unsolved problem (Easy -> Medium -> Hard):
+ * 1. Last active pattern
+ * 2. Earliest partially started pattern in visual roadmap order
+ * 3. First unlocked pattern whose prerequisites are complete
+ * 4. Fallback: earliest remaining pattern in visual roadmap order
+ */
 export const getNextRecommendedQuestion = (
   solvedIds: Set<string>,
   lastActiveCatId: string | null
 ): { category: Category; question: Question } | null => {
   if (lastActiveCatId) {
-    const activeCat = roadmapData.find((c) => c.id === lastActiveCatId);
-    const nextInActive = activeCat?.questions.find((q) => !solvedIds.has(q.id));
+    const activeCat = ORDERED_CATEGORIES.find((c) => c.id === lastActiveCatId);
+    const solvedInActive = activeCat ? activeCat.questions.filter((q) => solvedIds.has(q.id)).length : 0;
+    const isInProgress = !!activeCat && solvedInActive > 0 && solvedInActive < activeCat.questions.length;
+    const nextInActive = isInProgress ? getNextUnsolvedInCategory(activeCat, solvedIds) : null;
     if (activeCat && nextInActive) {
       return { category: activeCat, question: nextInActive };
     }
   }
 
-  for (let i = roadmapData.length - 1; i >= 0; i--) {
-    const cat = roadmapData[i];
+  for (const cat of ORDERED_CATEGORIES) {
     const solvedInCat = cat.questions.filter((q) => solvedIds.has(q.id)).length;
     if (solvedInCat > 0 && solvedInCat < cat.questions.length) {
-      const nextUnsolved = cat.questions.find((q) => !solvedIds.has(q.id));
+      const nextUnsolved = getNextUnsolvedInCategory(cat, solvedIds);
       if (nextUnsolved) {
         return { category: cat, question: nextUnsolved };
       }
     }
   }
 
-  for (const category of roadmapData) {
-    const nextUnsolved = category.questions.find((q) => !solvedIds.has(q.id));
+  const completedCatIds = new Set(
+    ORDERED_CATEGORIES
+      .filter((cat) => cat.questions.length > 0 && cat.questions.every((q) => solvedIds.has(q.id)))
+      .map((cat) => cat.id)
+  );
+
+  for (const category of ORDERED_CATEGORIES) {
+    const prereqs = PREREQUISITES_MAP[category.id] ?? [];
+    const isUnlocked = prereqs.every((prereqId) => completedCatIds.has(prereqId));
+    if (!isUnlocked) continue;
+    const nextUnsolved = getNextUnsolvedInCategory(category, solvedIds);
+    if (nextUnsolved) {
+      return { category, question: nextUnsolved };
+    }
+  }
+
+  for (const category of ORDERED_CATEGORIES) {
+    const nextUnsolved = getNextUnsolvedInCategory(category, solvedIds);
     if (nextUnsolved) {
       return { category, question: nextUnsolved };
     }

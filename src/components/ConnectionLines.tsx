@@ -34,7 +34,7 @@ const ConnectionLines: React.FC<ConnectionLinesProps> = ({ nodePositions, solved
                     orient="auto"
                     markerUnits="userSpaceOnUse"
                 >
-                    <polygon points="0 0.5, 6 3, 0 5.5" fill="#52525d" />
+                    <polygon points="0 0.5, 6 3, 0 5.5" fill="#464652" />
                 </marker>
                 <marker
                     id="arrowhead-completed"
@@ -54,10 +54,18 @@ const ConnectionLines: React.FC<ConnectionLinesProps> = ({ nodePositions, solved
 
                 if (!start || !end) return null;
 
+                // Stagger landing points slightly when multiple branches converge on one node
+                const incoming = ROADMAP_CONNECTIONS.filter((c) => c.to === to);
+                const incomingIndex = incoming.findIndex((c) => c.from === from);
+                const spread = incoming.length > 1 ? 26 : 0;
+                const endOffsetX = incoming.length > 1
+                    ? (incomingIndex - (incoming.length - 1) / 2) * spread
+                    : 0;
+
                 // Center points in world space (node: 210px wide, 74px tall)
                 const startX = start.x + ROADMAP_NODE_WIDTH / 2;
                 const startY = start.y + ROADMAP_BASE_NODE_HEIGHT;
-                const endX = end.x + ROADMAP_NODE_WIDTH / 2;
+                const endX = end.x + ROADMAP_NODE_WIDTH / 2 + endOffsetX;
                 const endY = end.y;
 
                 // Pure vertical approach and departure stubs ensure arrowheads are 100% vertical
@@ -86,9 +94,9 @@ const ConnectionLines: React.FC<ConnectionLinesProps> = ({ nodePositions, solved
                     <path
                         key={`${from}-${to}`}
                         d={path}
-                        stroke={active ? "#10b981" : "#52525d"}
-                        strokeWidth={1.8}
-                        strokeOpacity={active ? 1 : 0.8}
+                        stroke={active ? "#10b981" : "#464652"}
+                        strokeWidth={1.6}
+                        strokeOpacity={active ? 0.9 : 0.65}
                         fill="none"
                         className="transition-colors duration-200"
                         markerEnd={active ? "url(#arrowhead-completed)" : "url(#arrowhead-incomplete)"}
