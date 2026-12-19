@@ -277,7 +277,7 @@ export const useRoadmapProgress = (onNotify: (notice: ToastNotice) => void) => {
     await persistSolvedIds(nextSet);
 
     onNotify({
-      message: `Cleared ${cat.title} (${clearedCount})`,
+      message: `Cleared ${clearedCount} in ${cat.title}`,
       action: {
         label: 'Undo',
         onClick: () => {
@@ -297,7 +297,7 @@ export const useRoadmapProgress = (onNotify: (notice: ToastNotice) => void) => {
     await persistSolvedIds(nextSet);
 
     onNotify({
-      message: `Cleared all ${previous.size} solved`,
+      message: `Cleared all ${previous.size} problems`,
       action: {
         label: 'Undo',
         onClick: () => {
@@ -316,12 +316,15 @@ export const useRoadmapProgress = (onNotify: (notice: ToastNotice) => void) => {
 
     setIsAuthLoading(true);
     try {
-      const services = servicesRef.current ?? (await loadFirebaseServices());
+      let services = servicesRef.current;
       if (!services) {
-        onNotify({ message: 'Cloud sync is not configured. Progress is saved locally.' });
-        return;
+        services = await loadFirebaseServices();
+        if (!services) {
+          onNotify({ message: 'Cloud sync is not configured. Progress is saved locally.' });
+          return;
+        }
+        servicesRef.current = services;
       }
-      servicesRef.current = services;
       await services.signInWithPopup(services.auth, services.googleProvider);
     } catch (error) {
       const code = getAuthErrorCode(error);
@@ -329,7 +332,10 @@ export const useRoadmapProgress = (onNotify: (notice: ToastNotice) => void) => {
         return;
       }
       if (code === 'auth/popup-blocked') {
-        onNotify({ message: 'Popup blocked. Allow popups or open in your browser.', variant: 'error' });
+        onNotify({
+          message: 'Sign-in popup blocked. Allow popups or check your ad blocker, then retry.',
+          variant: 'error',
+        });
         return;
       }
       console.error(error);
